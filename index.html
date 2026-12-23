@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Days to Remember</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', 'sans-serif'],
+                        display: ['"Fredoka"', '"Inter"', 'sans-serif'],
+                    },
+                    colors: {
+                        skysoft: {
+                            50: '#F0F7FF',
+                            100: '#E8F4FC',
+                            200: '#BFDBFE',
+                            300: '#93C5FD',
+                            400: '#60A5FA',
+                            500: '#3B82F6',
+                        },
+                        lavender: {
+                            50: '#F8F5FF',
+                            100: '#F3E8FF',
+                            200: '#DDD6FE',
+                            300: '#C4B5FD',
+                            400: '#A78BFA',
+                            500: '#7C3AED',
+                        },
+                        slateink: '#334155',
+                    },
+                    boxShadow: {
+                        'soft-blue': '0 10px 28px -6px rgba(96, 165, 250, 0.22)',
+                        'soft-purple': '0 10px 28px -6px rgba(167, 139, 250, 0.24)',
+                        'card': '0 4px 16px -4px rgba(51, 65, 85, 0.07)',
+                        'btn-blue': '0 5px 0 0 #3B82F6',
+                        'btn-purple': '0 5px 0 0 #7C3AED',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: linear-gradient(160deg, #E8F4FC 0%, #F8F5FF 55%, #F3E8FF 100%);
+            color: #334155;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-press-blue {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .btn-press-blue:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 0 #3B82F6 !important;
+        }
+
+        .btn-press-purple {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .btn-press-purple:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 0 #7C3AED !important;
+        }
+
+        @keyframes glow-blue {
+            0%, 100% { box-shadow: 0 4px 18px rgba(96, 165, 250, 0.35); border-color: #60A5FA; }
+            50% { box-shadow: 0 4px 26px rgba(167, 139, 250, 0.45); border-color: #A78BFA; }
+        }
+        .today-glow-birthday { animation: glow-blue 2.6s infinite ease-in-out; }
+
+        @keyframes glow-purple {
+            0%, 100% { box-shadow: 0 4px 18px rgba(167, 139, 250, 0.38); border-color: #A78BFA; }
+            50% { box-shadow: 0 4px 26px rgba(96, 165, 250, 0.45); border-color: #6
