@@ -187,10 +187,16 @@
                 <input type="text" id="note-input" placeholder="Note (optional)" autocomplete="off"
                        class="w-full h-12 px-4 text-base font-medium text-slateink bg-skysoft-50 border-2 border-skysoft-200 rounded-2xl focus:outline-none focus:border-skysoft-400 focus:bg-white transition placeholder:text-slate-400">
 
-                <button type="submit" id="submit-btn"
-                        class="btn-press-blue w-full h-14 mt-1 bg-skysoft-400 hover:bg-skysoft-500 text-white text-lg font-bold rounded-2xl shadow-btn-blue flex items-center justify-center gap-2">
-                    <span>Add</span>
-                </button>
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" id="cancel-edit-btn" onclick="cancelEdit()"
+                            class="hidden h-14 px-5 bg-slate-100 hover:bg-slate-200 text-slateink text-base font-bold rounded-2xl active:scale-95 transition shrink-0">
+                        Cancel
+                    </button>
+                    <button type="submit" id="submit-btn"
+                            class="btn-press-blue w-full h-14 bg-skysoft-400 hover:bg-skysoft-500 text-white text-lg font-bold rounded-2xl shadow-btn-blue flex items-center justify-center gap-2">
+                        <span id="submit-btn-text">Add</span>
+                    </button>
+                </div>
             </form>
         </section>
 
@@ -334,6 +340,7 @@
         let currentTypeFilter = 'all';
         let formType = 'birthday';
         let pendingDeleteId = null;
+        let editingId = null;
 
         const now = new Date();
         const todayYear = now.getFullYear();
@@ -466,7 +473,7 @@
                     el.classList.remove('bg-lavender-50', 'border-lavender-200', 'focus:border-lavender-400');
                     el.classList.add('bg-skysoft-50', 'border-skysoft-200', 'focus:border-skysoft-400');
                 });
-                submitBtn.className = 'btn-press-blue w-full h-14 mt-1 bg-skysoft-400 hover:bg-skysoft-500 text-white text-lg font-bold rounded-2xl shadow-btn-blue flex items-center justify-center gap-2';
+                submitBtn.className = 'btn-press-blue w-full h-14 bg-skysoft-400 hover:bg-skysoft-500 text-white text-lg font-bold rounded-2xl shadow-btn-blue flex items-center justify-center gap-2';
             } else {
                 anniBtn.className = 'py-3 rounded-2xl font-bold text-sm border-2 transition flex items-center justify-center gap-1.5 bg-lavender-100 border-lavender-400 text-lavender-500 shadow-sm active:scale-95';
                 bdayBtn.className = 'py-3 rounded-2xl font-bold text-sm border-2 transition flex items-center justify-center gap-1.5 bg-slate-50 border-transparent text-slate-400 hover:bg-skysoft-50 active:scale-95';
@@ -475,8 +482,36 @@
                     el.classList.remove('bg-skysoft-50', 'border-skysoft-200', 'focus:border-skysoft-400');
                     el.classList.add('bg-lavender-50', 'border-lavender-200', 'focus:border-lavender-400');
                 });
-                submitBtn.className = 'btn-press-purple w-full h-14 mt-1 bg-lavender-400 hover:bg-lavender-500 text-white text-lg font-bold rounded-2xl shadow-btn-purple flex items-center justify-center gap-2';
+                submitBtn.className = 'btn-press-purple w-full h-14 bg-lavender-400 hover:bg-lavender-500 text-white text-lg font-bold rounded-2xl shadow-btn-purple flex items-center justify-center gap-2';
             }
+        }
+
+        function startEditEvent(id) {
+            const item = eventsList.find(e => e.id === id);
+            if (!item) return;
+
+            editingId = id;
+            selectFormType(item.type || 'birthday');
+            document.getElementById('name-input').value = item.name || '';
+            document.getElementById('month-input').value = item.month;
+            updateDayOptions(item.day);
+            document.getElementById('note-input').value = item.note || '';
+
+            document.getElementById('submit-btn-text').textContent = 'Save Changes';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+
+            document.getElementById('form-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => document.getElementById('name-input').focus(), 250);
+        }
+
+        function cancelEdit() {
+            editingId = null;
+            document.getElementById('name-input').value = '';
+            document.getElementById('note-input').value = '';
+            document.getElementById('month-input').value = todayMonth;
+            updateDayOptions(todayDay);
+            document.getElementById('submit-btn-text').textContent = 'Add';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
         }
 
         function formatDate(month, day) {
@@ -510,6 +545,18 @@
             const day = parseInt(dayInput.value, 10);
             const note = noteInput.value.trim();
             if (!name || !month || !day) return;
+
+            if (editingId) {
+                const idx = eventsList.findIndex(e => e.id === editingId);
+                if (idx !== -1) {
+                    eventsList[idx] = { ...eventsList[idx], type: formType, name, month, day, note };
+                }
+                saveEvents();
+                cancelEdit();
+                showToast('Updated');
+                renderAll();
+                return;
+            }
 
             const newItem = {
                 id: 'e-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
@@ -661,12 +708,20 @@
                             </div>
                             <p class="text-xs font-semibold text-slate-400 mt-0.5">${formatDate(item.month, item.day)}${safeNote ? ` · ${safeNote}` : ''}</p>
                         </div>
-                        <button type="button" onclick="promptDelete('${item.id}', '${jsName}')" aria-label="Delete ${safeName}"
-                                class="w-10 h-10 rounded-xl bg-slate-50 hover:bg-lavender-100 text-slate-400 hover:text-lavender-500 flex items-center justify-center shrink-0 active:scale-90 transition">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12M9 7V5h6v2m-7 4v6m4-6v6m5-10v12a2 2 0 01-2 2H8a2 2 0 01-2-2V7h12z" />
-                            </svg>
-                        </button>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="startEditEvent('${item.id}')" aria-label="Edit ${safeName}"
+                                    class="w-9 h-9 rounded-xl bg-slate-50 hover:bg-skysoft-100 text-slate-400 hover:text-skysoft-500 flex items-center justify-center active:scale-90 transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 11l6.232-6.232a2.5 2.5 0 013.536 3.536L12.536 14.536H9V11z" />
+                                </svg>
+                            </button>
+                            <button type="button" onclick="promptDelete('${item.id}', '${jsName}')" aria-label="Delete ${safeName}"
+                                    class="w-9 h-9 rounded-xl bg-slate-50 hover:bg-lavender-100 text-slate-400 hover:text-lavender-500 flex items-center justify-center active:scale-90 transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12M9 7V5h6v2m-7 4v6m4-6v6m5-10v12a2 2 0 01-2 2H8a2 2 0 01-2-2V7h12z" />
+                                </svg>
+                            </button>
+                        </div>
                     </div>
                 `;
             }).join('');
@@ -760,9 +815,10 @@
                 const icon = isAnni ? '💜' : '🎂';
                 const safeName = item.name.replace(/</g, '&lt;').replace(/>/g, '&gt;');
                 const safeNote = (item.note || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const jsName = item.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 
                 return `
-                    <div class="${rowBg} border rounded-2xl px-3.5 py-2.5 flex items-center gap-3">
+                    <div class="${rowBg} border rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5">
                         <span class="text-lg shrink-0">${icon}</span>
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center justify-between gap-2">
@@ -770,6 +826,20 @@
                                 <span class="text-xs font-bold ${dateColor} shrink-0">${formatDate(item.month, item.day)}</span>
                             </div>
                             ${safeNote ? `<p class="text-xs text-slate-500 truncate mt-0.5">${safeNote}</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="startEditEvent('${item.id}')" aria-label="Edit ${safeName}"
+                                    class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white text-slate-400 hover:text-skysoft-500 flex items-center justify-center active:scale-90 transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 11l6.232-6.232a2.5 2.5 0 013.536 3.536L12.536 14.536H9V11z" />
+                                </svg>
+                            </button>
+                            <button type="button" onclick="promptDelete('${item.id}', '${jsName}')" aria-label="Delete ${safeName}"
+                                    class="w-8 h-8 rounded-xl bg-white/80 hover:bg-white text-slate-400 hover:text-lavender-500 flex items-center justify-center active:scale-90 transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12M9 7V5h6v2m-7 4v6m4-6v6m5-10v12a2 2 0 01-2 2H8a2 2 0 01-2-2V7h12z" />
+                                </svg>
+                            </button>
                         </div>
                     </div>
                 `;
